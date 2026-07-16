@@ -3,6 +3,7 @@ const toggle = document.querySelector('.menu-toggle');
 const nav = document.querySelector('#primary-nav');
 const year = document.querySelector('#year');
 const gamesSection = document.querySelector('#games');
+const focusLinks = document.querySelectorAll('[data-open-focus="true"]');
 
 if (year) {
   year.textContent = String(new Date().getFullYear());
@@ -443,6 +444,16 @@ if (toggle && header && nav) {
     }
   });
 }
+
+focusLinks.forEach((link) => {
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    if (window.innerWidth <= 720) {
+      setMenuOpen(false);
+    }
+    setGameFocusMode(true);
+  });
+});
 
 if (canvas && context) {
   game.highScore = readHighScore();
