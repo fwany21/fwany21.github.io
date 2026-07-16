@@ -339,6 +339,8 @@ a {
 .games-section {
   display: grid;
   gap: 1rem;
+  min-height: calc(100vh - 6rem);
+  scroll-margin-top: 5.5rem;
 }
 
 .game-shell {
@@ -351,6 +353,7 @@ a {
 .game-panel {
   display: grid;
   gap: 1rem;
+  border-radius: 0;
 }
 
 .game-topline {
@@ -367,17 +370,18 @@ a {
 }
 
 .board-wrap {
-  border-radius: 1.5rem;
-  padding: 0.75rem;
+  border-radius: 0;
+  padding: 0.35rem;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.6));
   border: 1px solid rgba(17, 17, 17, 0.08);
+  overflow: hidden;
 }
 
 #game-canvas {
   width: 100%;
   aspect-ratio: 1;
   display: block;
-  border-radius: 1.25rem;
+  border-radius: 0;
   background: linear-gradient(180deg, #eff6ff, #e8f0ff);
 }
 
@@ -441,6 +445,88 @@ a {
   display: flex;
 }
 
+body.game-focus {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top, rgba(10, 102, 255, 0.22), transparent 24%),
+    linear-gradient(180deg, #06101f 0%, #050b14 100%);
+  color: #f5f7fb;
+}
+
+body.game-focus .site-header,
+body.game-focus .hero,
+body.game-focus .split-section,
+body.game-focus .cards,
+body.game-focus .site-footer {
+  display: none;
+}
+
+body.game-focus main {
+  width: 100%;
+}
+
+body.game-focus .games-section {
+  width: min(100vw, 100%);
+  min-height: 100vh;
+  padding: 0;
+  margin: 0 auto;
+  align-items: stretch;
+}
+
+body.game-focus .games-section .section-heading {
+  display: none;
+}
+
+body.game-focus .game-shell {
+  grid-template-columns: 1fr;
+  min-height: 100vh;
+  gap: 0;
+}
+
+body.game-focus .game-panel {
+  min-height: 100vh;
+  border-radius: 0;
+  padding: clamp(1rem, 2.2vw, 2rem);
+  background: rgba(5, 11, 20, 0.84);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+  justify-content: center;
+}
+
+body.game-focus .game-topline {
+  max-width: 64rem;
+  margin: 0 auto;
+  width: 100%;
+}
+
+body.game-focus .board-wrap {
+  width: min(94vw, 84vh, 960px);
+  margin: 0 auto;
+  padding: 0;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+}
+
+body.game-focus #game-canvas {
+  border-radius: 0;
+  background: linear-gradient(180deg, #eff6ff, #e8f0ff);
+}
+
+body.game-focus .game-actions {
+  justify-content: center;
+}
+
+body.game-focus .game-help {
+  display: none;
+}
+
+body.game-focus .game-focus-toggle {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f5f7fb;
+}
+
 @media (max-width: 900px) {
   .hero,
   .game-shell,
@@ -486,6 +572,19 @@ a {
   .game-help {
     padding: 1.4rem;
     border-radius: 1.5rem;
+  }
+
+  .game-panel {
+    border-radius: 0;
+  }
+
+  body.game-focus .game-panel {
+    border-radius: 0;
+    padding: 1rem;
+  }
+
+  body.game-focus .board-wrap {
+    width: min(96vw, 82vh);
   }
 
   .site-footer {

@@ -2,6 +2,7 @@ const header = document.querySelector('.site-header');
 const toggle = document.querySelector('.menu-toggle');
 const nav = document.querySelector('#primary-nav');
 const year = document.querySelector('#year');
+const gamesSection = document.querySelector('#games');
 
 if (year) {
   year.textContent = String(new Date().getFullYear());
@@ -42,6 +43,7 @@ const highScoreText = document.querySelector('#high-score-text');
 const messageText = document.querySelector('#game-message');
 const gameButtons = document.querySelectorAll('[data-action]');
 const directionButtons = document.querySelectorAll('[data-direction]');
+const focusButtons = document.querySelectorAll('[data-action="focus"]');
 
 const GRID_SIZE = 20;
 const STORAGE_KEY = 'fwany-snake-high-score';
@@ -99,6 +101,35 @@ function setStatus(text) {
 function setMessage(text) {
   if (messageText) messageText.textContent = text;
 }
+
+function isGameFocusMode() {
+  return document.body.classList.contains('game-focus');
+}
+
+function syncFocusButtons() {
+  focusButtons.forEach((button) => {
+    button.setAttribute('aria-pressed', String(isGameFocusMode()));
+    button.textContent = isGameFocusMode() ? 'Exit focus' : 'Focus mode';
+  });
+}
+
+function setGameFocusMode(isActive) {
+  document.body.classList.toggle('game-focus', isActive);
+  syncFocusButtons();
+  if (isActive) {
+    gamesSection?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    setMessage('Immersive view on. Press Escape to exit focus mode.');
+  } else {
+    setMessage('Use Focus mode for a page-level game view.');
+  }
+  requestAnimationFrame(() => resizeCanvas());
+}
+
+function toggleGameFocusMode() {
+  setGameFocusMode(!isGameFocusMode());
+}
+
+syncFocusButtons();
 
 function resizeCanvas() {
   if (!canvas || !context) return;
@@ -335,34 +366,6 @@ function draw() {
   }
 }
 
-window.__snakeDebug = {
-  getState: () => ({
-    running: game.running,
-    paused: game.paused,
-    over: game.over,
-    score: game.score,
-    highScore: game.highScore,
-    direction: game.direction,
-    nextDirection: game.nextDirection,
-    snake: game.snake.map((segment) => ({ ...segment })),
-    food: { ...game.food },
-    timerActive: Boolean(game.timerId),
-  }),
-  setFood: (x, y) => {
-    game.food = { x, y };
-    draw();
-  },
-  setSnake: (segments) => {
-    game.snake = segments.map((segment) => ({ ...segment }));
-    draw();
-  },
-  setDirection: (direction) => setDirection(direction),
-  start: () => startGame(),
-  pause: () => pauseGame(),
-  restart: () => restartGame(),
-  step: () => step(),
-};
-
 function handleAction(action) {
   if (action === 'start') startGame();
   if (action === 'pause') pauseGame();
@@ -396,6 +399,9 @@ function handleKeydown(event) {
     if (game.over || !game.running) {
       restartGame();
     }
+  } else if (key === 'escape' && isGameFocusMode()) {
+    event.preventDefault();
+    setGameFocusMode(false);
   }
 }
 
@@ -452,6 +458,10 @@ if (canvas && context) {
 
 gameButtons.forEach((button) => {
   button.addEventListener('click', () => {
+    if (button.dataset.action === 'focus') {
+      toggleGameFocusMode();
+      return;
+    }
     handleAction(button.dataset.action);
   });
 });
